@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+admin-password.txt
+wings-data/
+__pycache__/
+*.py[cod]
