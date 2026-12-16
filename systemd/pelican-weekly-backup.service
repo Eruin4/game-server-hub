@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up stopped Pelican games and the Panel database
+ConditionPathIsMountPoint=/srv/backup
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/bin/bash /home/eruin/project/game-server-hub/tools/backup-scheduled.sh /srv/backup/eruin-archives/pelican-backups/weekly
+TimeoutStartSec=30min
