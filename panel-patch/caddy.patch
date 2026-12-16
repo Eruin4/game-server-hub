@@ -1,0 +1,14 @@
+diff --git a/Caddyfile b/Caddyfile
+index 48c6d8e..8e3a5e9 100644
+--- a/Caddyfile
++++ b/Caddyfile
+@@ -9,7 +9,8 @@
+ 	{$CADDY_LE_EMAIL}
+ }
+ 
+-{$CADDY_APP_URL} {
++# eruin patch: extra site addresses, e.g. "http://eruinserver.your-tailnet.ts.net:8090" (see PANEL_ALT_URL)
++{$CADDY_APP_URL} {$CADDY_EXTRA_SITES} {
+ 	root * /var/www/html/public
+ 	encode gzip
+ 

@@ -1,0 +1,165 @@
+diff --git a/app/Extensions/BackupAdapter/Schemas/WingsBackupSchema.php b/app/Extensions/BackupAdapter/Schemas/WingsBackupSchema.php
+index f265114..0d168bb 100755
+--- a/app/Extensions/BackupAdapter/Schemas/WingsBackupSchema.php
++++ b/app/Extensions/BackupAdapter/Schemas/WingsBackupSchema.php
+@@ -96,7 +96,7 @@ final class WingsBackupSchema extends BackupAdapterSchema
+ 
+         $token = $service->handle($node, ($user->id ?? 'restore') . $serverUuid);
+ 
+-        return $node->getConnectionAddress() . '/download/backup?token=' . $token->toString();
++        return \App\Support\PanelOrigin::wingsAddress($node) . '/download/backup?token=' . $token->toString();
+     }
+ 
+     /** @return Component[] */
+diff --git a/app/Filament/Server/Resources/Files/Pages/DownloadFiles.php b/app/Filament/Server/Resources/Files/Pages/DownloadFiles.php
+index 4f2fd72..915cb51 100755
+--- a/app/Filament/Server/Resources/Files/Pages/DownloadFiles.php
++++ b/app/Filament/Server/Resources/Files/Pages/DownloadFiles.php
+@@ -52,7 +52,7 @@ class DownloadFiles extends Page
+             ->property('file', $path)
+             ->log();
+ 
+-        redirect()->away($server->node->getConnectionAddress() . '/download/file?token=' . $token->toString());
++        redirect()->away(\App\Support\PanelOrigin::wingsAddress($server->node) . '/download/file?token=' . $token->toString());
+     }
+ 
+     protected function authorizeAccess(): void
+diff --git a/app/Filament/Server/Widgets/ServerConsole.php b/app/Filament/Server/Widgets/ServerConsole.php
+index ef5a214..0010b31 100755
+--- a/app/Filament/Server/Widgets/ServerConsole.php
++++ b/app/Filament/Server/Widgets/ServerConsole.php
+@@ -66,7 +66,7 @@ class ServerConsole extends Widget
+ 
+     protected function getSocket(): string
+     {
+-        $socket = str_replace(['https://', 'http://'], ['wss://', 'ws://'], $this->server->node->getConnectionAddress());
++        $socket = str_replace(['https://', 'http://'], ['wss://', 'ws://'], \App\Support\PanelOrigin::wingsAddress($this->server->node));
+         $socket .= sprintf('/api/servers/%s/ws', $this->server->uuid);
+ 
+         return $socket;
+diff --git a/app/Http/Controllers/Api/Client/Servers/FileController.php b/app/Http/Controllers/Api/Client/Servers/FileController.php
+index 2799b69..d65df01 100755
+--- a/app/Http/Controllers/Api/Client/Servers/FileController.php
++++ b/app/Http/Controllers/Api/Client/Servers/FileController.php
+@@ -109,7 +109,7 @@ class FileController extends ClientApiController
+             'attributes' => [
+                 'url' => sprintf(
+                     '%s/download/file?token=%s',
+-                    $server->node->getConnectionAddress(),
++                    \App\Support\PanelOrigin::wingsAddress($server->node),
+                     $token->toString()
+                 ),
+             ],
+diff --git a/app/Http/Controllers/Api/Client/Servers/FileUploadController.php b/app/Http/Controllers/Api/Client/Servers/FileUploadController.php
+index 6baeda8..6611b24 100755
+--- a/app/Http/Controllers/Api/Client/Servers/FileUploadController.php
++++ b/app/Http/Controllers/Api/Client/Servers/FileUploadController.php
+@@ -53,7 +53,7 @@ class FileUploadController extends ClientApiController
+ 
+         return sprintf(
+             '%s/upload/file?token=%s',
+-            $server->node->getConnectionAddress(),
++            \App\Support\PanelOrigin::wingsAddress($server->node),
+             $token->toString()
+         );
+     }
+diff --git a/app/Http/Controllers/Api/Client/Servers/WebsocketController.php b/app/Http/Controllers/Api/Client/Servers/WebsocketController.php
+index e63c424..9a2cbde 100755
+--- a/app/Http/Controllers/Api/Client/Servers/WebsocketController.php
++++ b/app/Http/Controllers/Api/Client/Servers/WebsocketController.php
+@@ -63,7 +63,7 @@ class WebsocketController extends ClientApiController
+             ])
+             ->handle($node, $user->id . $server->uuid);
+ 
+-        $socket = str_replace(['https://', 'http://'], ['wss://', 'ws://'], $node->getConnectionAddress());
++        $socket = str_replace(['https://', 'http://'], ['wss://', 'ws://'], \App\Support\PanelOrigin::wingsAddress($node));
+ 
+         return new JsonResponse([
+             'data' => [
+diff --git a/app/Livewire/NodeClientConnectivity.php b/app/Livewire/NodeClientConnectivity.php
+index 2041b16..5b01ddf 100755
+--- a/app/Livewire/NodeClientConnectivity.php
++++ b/app/Livewire/NodeClientConnectivity.php
+@@ -34,7 +34,7 @@ class NodeClientConnectivity extends Component
+ 
+     public function render(): View
+     {
+-        $httpUrl = $this->node->getConnectionAddress();
++        $httpUrl = \App\Support\PanelOrigin::wingsAddress($this->node);
+ 
+         $wsUrl = null;
+         $wsToken = null;
+@@ -56,7 +56,7 @@ class NodeClientConnectivity extends Component
+                 ])
+                 ->handle($this->node, $user->id . $server->uuid)->toString();
+ 
+-            $wsUrl = str_replace(['https://', 'http://'], ['wss://', 'ws://'], $this->node->getConnectionAddress());
++            $wsUrl = str_replace(['https://', 'http://'], ['wss://', 'ws://'], \App\Support\PanelOrigin::wingsAddress($this->node));
+             $wsUrl .= sprintf('/api/servers/%s/ws', $server->uuid);
+         }
+ 
+diff --git a/app/Providers/AppServiceProvider.php b/app/Providers/AppServiceProvider.php
+index 6859f80..1c52ed8 100755
+--- a/app/Providers/AppServiceProvider.php
++++ b/app/Providers/AppServiceProvider.php
+@@ -61,7 +61,7 @@ class AppServiceProvider extends ServiceProvider
+         SoftwareVersionService $versionService,
+         Repository $config,
+     ): void {
+-        $appUrl = config('app.url') ?? '';
++        $appUrl = \App\Support\PanelOrigin::alternate() ?? config('app.url') ?? '';
+ 
+         URL::forceHttps(Str::startsWith($appUrl, 'https://'));
+ 
+diff --git a/app/Support/PanelOrigin.php b/app/Support/PanelOrigin.php
+new file mode 100644
+index 0000000..effb8a9
+--- /dev/null
++++ b/app/Support/PanelOrigin.php
+@@ -0,0 +1,46 @@
++<?php
++
++namespace App\Support;
++
++use App\Models\Node;
++
++/**
++ * Local patch (eruin, game-server-hub/panel-patch): serve the panel on a second origin next to APP_URL.
++ *
++ *   PANEL_ALT_URL=https://eruinserver.your-tailnet.ts.net:8445
++ *       Second panel origin. Used for links, assets and HTTPS when the request Host matches it.
++ *   PANEL_ALT_WINGS=192.168.0.3=https://eruinserver.your-tailnet.ts.net:8446[,fqdn=url...]
++ *       Browser-facing Wings address per node FQDN, used only on that origin.
++ *
++ * Everything else keeps APP_URL and the node connection address: CLI, queue workers,
++ * Panel -> Wings API calls, server transfers and JWT audiences.
++ */
++final class PanelOrigin
++{
++    public static function alternate(): ?string
++    {
++        $alt = rtrim((string) env('PANEL_ALT_URL', ''), '/');
++        if ($alt === '' || app()->runningInConsole() || !app()->bound('request')) {
++            return null;
++        }
++
++        $host = parse_url($alt, PHP_URL_HOST);
++
++        return is_string($host) && strcasecmp(request()->getHost(), $host) === 0 ? $alt : null;
++    }
++
++    /** Wings address handed to the browser (websocket, file transfer, backup download, connectivity check). */
++    public static function wingsAddress(Node $node): string
++    {
++        if (self::alternate() !== null) {
++            foreach (explode(',', (string) env('PANEL_ALT_WINGS', '')) as $pair) {
++                [$fqdn, $url] = array_pad(explode('=', trim($pair), 2), 2, '');
++                if ($fqdn !== '' && $url !== '' && strcasecmp($fqdn, (string) $node->fqdn) === 0) {
++                    return rtrim($url, '/');
++                }
++            }
++        }
++
++        return $node->getConnectionAddress();
++    }
++}
