@@ -1,0 +1,2 @@
+# Set restart to unless-stopped
+restart: unless-stopped

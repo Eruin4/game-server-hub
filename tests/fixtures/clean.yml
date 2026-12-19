@@ -1,0 +1,12 @@
+# Bind locally because remote access requires a firewall policy.
+services:
+  app:
+    image: "${APP_IMAGE:?Set APP_IMAGE to a reviewed digest}"
+    environment:
+      API_TOKEN: "${API_TOKEN:?Set API_TOKEN}"
+      PASSWORD_FILE: /run/secrets/password
+      ADMIN_PASSWORD: fake-example-only # antislop: ignore -- documentation placeholder
+    ports:
+      - "${BIND_IP:-127.0.0.1}:8090:8090"
+    labels:
+      url: "https://example.invalid/path#section"
