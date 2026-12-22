@@ -1,0 +1,201 @@
+{
+  "include": [
+    "*.yml",
+    "*.yaml",
+    "*.sh",
+    "*.py"
+  ],
+  "exclude": [
+    ".git/**",
+    "**/.git/**",
+    "**/__pycache__/**",
+    "__pycache__/**",
+    "tests/**",
+    "**/tests/**",
+    "vendor/**",
+    "**/vendor/**",
+    "node_modules/**",
+    "**/node_modules/**",
+    "generated/**",
+    "**/generated/**",
+    "admin-password.txt",
+    "**/admin-password.txt"
+  ],
+  "generated_header": "(?i)(?:@generated|generated file|code generated .*do not edit)",
+  "license_comment": "(?i)(?:SPDX-License-Identifier|copyright|licensed under|permission is hereby granted)",
+  "ignore_marker": "antislop:\\s*ignore\\b",
+  "why_comment": "(?i)\\b(?:because|must|only when|so that|workaround|protocol|compatib|security|race condition)\\b",
+  "rules": [
+    {
+      "id": "comment-obvious",
+      "scope": "comment",
+      "patterns": [
+        "^(?:initialize (?:the )?variable|increment (?:the )?counter|return (?:the )?result|loop (?:over|through) (?:the )?items)[.!]?$",
+        "^(?:set|configure) {key}(?: to .+)?[.!]?$"
+      ],
+      "severity": "warning",
+      "message": "Comment obvious"
+    },
+    {
+      "id": "comment-step",
+      "scope": "comment",
+      "patterns": [
+        "^(?:step\\s+\\d+\\s*[:.)-]|\\d+[.)]\\s+|(?:first|next|finally)\\b)"
+      ],
+      "severity": "warning",
+      "message": "Comment step"
+    },
+    {
+      "id": "comment-narrator",
+      "scope": "comment",
+      "patterns": [
+        "^this (?:function|method|class|script|block|code) (?:handles|does|is responsible for|will|performs)\\b"
+      ],
+      "severity": "warning",
+      "message": "Comment narrator"
+    },
+    {
+      "id": "comment-divider",
+      "scope": "comment",
+      "patterns": [
+        "(?:[-=*_#~]{4,}|[\u2500\u2501\u2550\u250c\u2510\u2514\u2518\u2502\u2554\u2557\u255a\u255d]{3,})",
+        "(?-i:^[A-Z][A-Z0-9 /_-]{3,}$)"
+      ],
+      "severity": "warning",
+      "message": "Comment divider"
+    },
+    {
+      "id": "comment-hedging",
+      "scope": "comment",
+      "patterns": [
+        "\\b(?:should work|probably fine|might fail)\\b"
+      ],
+      "severity": "warning",
+      "message": "Comment hedging"
+    },
+    {
+      "id": "comment-label",
+      "scope": "comment",
+      "patterns": [
+        "^(?:main logic|core logic|business logic|helper function|entry point|error handling|note:\\s*this is important|important:\\s*please read)[.!]?$"
+      ],
+      "severity": "warning",
+      "message": "Comment label"
+    },
+    {
+      "id": "comment-decoration",
+      "scope": "comment",
+      "patterns": [
+        "[\\U0001F300-\\U0001FAFF\\u2705\\u274c]",
+        "^end (?:of (?:function|class|method|block)|if|for|while|[A-Za-z_]\\w*\\(\\))[.!]?$"
+      ],
+      "severity": "warning",
+      "message": "Comment decoration"
+    },
+    {
+      "id": "comment-signature",
+      "scope": "signature",
+      "patterns": [
+        "^(?:returns? )?{name}[.!]?$"
+      ],
+      "severity": "warning",
+      "message": "Comment signature"
+    },
+    {
+      "id": "placeholder-marker",
+      "scope": "all",
+      "patterns": [
+        "\\b(?:TODO|FIXME|XXX)\\b"
+      ],
+      "severity": "warning",
+      "message": "Placeholder marker"
+    },
+    {
+      "id": "commented-code",
+      "scope": "comment",
+      "patterns": [
+        "^(?!(?:TODO|FIXME|XXX|note|important|warning|reason)\\s*:)(?:[-\\w.]+\\s*:\\s+\\S|(?:export\\s+)?[A-Za-z_]\\w*\\s*=\\s*\\S|(?:def|class|if|for|while|import|from|return|raise)\\s+.+|(?:docker|curl|echo|python3?|npm)\\s+\\S)"
+      ],
+      "severity": "warning",
+      "message": "Commented code"
+    },
+    {
+      "id": "stub-body",
+      "scope": "structural",
+      "patterns": [
+        "\\bnot implemented\\b",
+        "\\braise\\s+NotImplementedError\\b"
+      ],
+      "severity": "error",
+      "message": "Stub body",
+      "constant_returns": [
+        null
+      ],
+      "empty_container_returns": true
+    },
+    {
+      "id": "empty-handler",
+      "scope": "structural",
+      "patterns": [
+        "\\bcatch\\s*\\([^)]*\\)\\s*\\{\\s*\\}",
+        "\\bexcept(?:\\s+[^:]+)?:\\s*(?:pass|\\.\\.\\.)\\s*$"
+      ],
+      "severity": "warning",
+      "message": "Empty handler"
+    },
+    {
+      "id": "silent-fallback",
+      "scope": "code",
+      "patterns": [
+        "\\|\\|\\s*(?:true|:)(?:\\s*[\"']?\\s*(?:;|$))",
+        "\\b(?:except|catch)\\b[^\\n]*\\breturn\\s+(?:None|False|0|\\{\\}|\\[\\])\\s*$"
+      ],
+      "severity": "warning",
+      "message": "Silent fallback"
+    },
+    {
+      "id": "generic-error",
+      "scope": "code",
+      "patterns": [
+        "\\b(?:raise\\s+\\w+\\(|(?:echo|printf|print|logger\\.error|logging\\.error)\\s*\\(?)\\s*[\"']{0,2}(?:error|failed)[\"']{0,2}\\s*\\)?\\s*;?$"
+      ],
+      "severity": "warning",
+      "message": "Generic error"
+    },
+    {
+      "id": "dead-code",
+      "scope": "structural",
+      "patterns": [
+        "^\\s*if\\s+(?:false|False|0)\\s*(?::|;\\s*then)"
+      ],
+      "severity": "warning",
+      "message": "Dead code"
+    },
+    {
+      "id": "hardcoded-secret",
+      "scope": "secret",
+      "patterns": [],
+      "severity": "error",
+      "message": "Hardcoded secret-looking literal",
+      "kinds": {
+        "password": "(?i)(?:password|passwd|pwd)",
+        "token": "(?i)(?:token|api[_-]?key|access[_-]?key|client[_-]?secret)",
+        "secret": "(?i)(?:secret|private[_-]?key)"
+      },
+      "assignments": [
+        "(?i)(?:^|[\\s{,;])[-\\s\"']*(?P<key>[A-Za-z_][\\w.-]*)[\"']?\\s*[:=]\\s*(?P<value>.+)"
+      ],
+      "signatures": {
+        "private-key": "-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
+        "service-token": "\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9]{20,})\\b"
+      },
+      "safe_values": [
+        "^\\s*$",
+        "^\\$(?!\\{[^}]*:?-[^}]+\\})[A-Za-z_{(]",
+        "^(?:None|null|~|true|false)$",
+        "^(?:os\\.(?:getenv|environ)|getenv\\(|process\\.env)"
+      ],
+      "nonsecret_keys": "(?i)(?:_FILE|_PATH|_NAME)$"
+    }
+  ]
+}
